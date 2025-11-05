@@ -44,6 +44,30 @@ export const getDailyQuote = async (req, res) => {
   }
 };
 
+// Get random quote (no caching)
+export const getRandomQuote = async (req, res) => {
+  try {
+    const query = isPostgres 
+      ? 'SELECT * FROM quotes ORDER BY RANDOM() LIMIT 1'
+      : 'SELECT * FROM quotes ORDER BY RAND() LIMIT 1';
+    
+    const result = isPostgres 
+      ? await db.query(query)
+      : await db.query(query);
+    
+    const quote = isPostgres ? result.rows[0] : result[0][0];
+    
+    if (!quote) {
+      return res.status(404).json({ message: 'No quotes found' });
+    }
+    
+    res.json(quote);
+  } catch (error) {
+    console.error('Error fetching random quote:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
 // Get all quotes with optional category filter
 export const getAllQuotes = async (req, res) => {
   try {

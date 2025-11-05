@@ -9,8 +9,14 @@ const handleResponse = async (response) => {
   return response.json();
 };
 
-// Get daily random quote
+// Get daily random quote (cached)
 export const getDailyQuote = async () => {
+  const response = await fetch(`${API_BASE_URL}/quote/daily`);
+  return handleResponse(response);
+};
+
+// Get random quote (no cache)
+export const getRandomQuote = async () => {
   const response = await fetch(`${API_BASE_URL}/quote/random`);
   return handleResponse(response);
 };

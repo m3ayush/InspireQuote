@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   getDailyQuote,
+  getRandomQuote,
   getAllQuotes,
   getQuoteById,
   createQuote,
@@ -11,8 +12,11 @@ import {
 
 const router = express.Router();
 
-// GET /api/quote/random - Get daily random quote
-router.get('/quote/random', getDailyQuote);
+// GET /api/quote/daily - Get daily random quote (cached)
+router.get('/quote/daily', getDailyQuote);
+
+// GET /api/quote/random - Get random quote (no cache)
+router.get('/quote/random', getRandomQuote);
 
 // GET /api/quotes - Get all quotes (with optional filters)
 router.get('/quotes', getAllQuotes);

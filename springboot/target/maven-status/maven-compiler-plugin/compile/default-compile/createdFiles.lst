@@ -1,0 +1,9 @@
+com\inspirequote\repository\QuoteRepository.class
+com\inspirequote\controller\QuoteController.class
+com\inspirequote\config\WebConfig$1.class
+com\inspirequote\controller\QuoteController$QuoteRequest.class
+com\inspirequote\config\DataLoader.class
+com\inspirequote\entity\Quote.class
+com\inspirequote\config\WebConfig.class
+com\inspirequote\InspireQuoteApplication.class
+com\inspirequote\service\QuoteService.class

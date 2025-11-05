@@ -1,6 +1,6 @@
 # InspireQuote 💫
 
-A full-stack web application that displays random inspirational quotes daily and allows users to add their own quotes. Built with React.js, Node.js, Express, and SQL.
+A full-stack web application that displays random inspirational quotes daily and allows users to add their own quotes. Built with React.js, Node.js, Express, SQL, and Spring Boot (optional backend).
 
 ## 🌟 Features
 
@@ -20,18 +20,15 @@ A full-stack web application that displays random inspirational quotes daily and
 - **Vite** - Build tool
 - **React Toastify** - Notifications
 
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **MySQL / PostgreSQL** - Database (supports both)
-- **CORS** - Cross-origin resource sharing
-- **dotenv** - Environment variables
+### Backend (choose one)
+- **Node.js + Express** with MySQL/PostgreSQL
+- **Java Spring Boot** with MySQL/PostgreSQL
 
 ## 📁 Project Structure
 
 ```
 InspireQuote/
-├── backend/
+├── backend/                 # Node/Express backend
 │   ├── src/
 │   │   ├── config/
 │   │   │   └── database.js
@@ -46,6 +43,16 @@ InspireQuote/
 │   │   └── server.js
 │   ├── package.json
 │   └── .env.example
+├── springboot/              # Spring Boot backend (new)
+│   ├── src/
+│   │   ├── main/java/com/inspirequote/
+│   │   │   ├── InspireQuoteApplication.java
+│   │   │   ├── config/WebConfig.java
+│   │   │   ├── controller/QuoteController.java
+│   │   │   ├── entity/Quote.java
+│   │   │   └── repository/QuoteRepository.java
+│   │   └── main/resources/application.properties
+│   └── pom.xml
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
@@ -73,57 +80,44 @@ InspireQuote/
 ### Prerequisites
 
 - Node.js (v16 or higher)
+- Java 17+
+- Maven
 - MySQL or PostgreSQL database
-- npm or yarn package manager
 
-### Backend Setup
+### Backend Setup (Node/Express)
 
 1. Navigate to the backend directory:
 ```bash
 cd backend
 ```
-
 2. Install dependencies:
 ```bash
 npm install
 ```
-
-3. Create a `.env` file based on `.env.example`:
-```bash
-cp .env.example .env
-```
-
-4. Configure your database settings in `.env`:
-```env
-PORT=5000
-NODE_ENV=development
-DB_TYPE=mysql
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=yourpassword
-DB_NAME=inspirequote
-```
-
-5. Set up the database:
-
-**For MySQL:**
-```bash
-mysql -u root -p < src/db/schema.mysql.sql
-mysql -u root -p inspirequote < src/db/seed.sql
-```
-
-**For PostgreSQL:**
-```bash
-psql -U postgres -f src/db/schema.postgres.sql
-psql -U postgres -d inspirequote -f src/db/seed.sql
-```
-
-6. Start the backend server:
+3. Create a `.env` file based on `.env.example` and configure DB.
+4. Start the backend server:
 ```bash
 npm run dev
 ```
+API at `http://localhost:5000`.
 
-The API will be running at `http://localhost:5000`
+### Backend Setup (Spring Boot)
+
+1. Navigate to Spring Boot project:
+```bash
+cd springboot
+```
+2. Configure database via env vars (examples):
+```bash
+set SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/inspirequote?useSSL=false&serverTimezone=UTC
+set SPRING_DATASOURCE_USERNAME=root
+set SPRING_DATASOURCE_PASSWORD=yourpassword
+```
+3. Run:
+```bash
+mvn spring-boot:run
+```
+API at `http://localhost:8080`.
 
 ### Frontend Setup
 
@@ -131,34 +125,27 @@ The API will be running at `http://localhost:5000`
 ```bash
 cd frontend
 ```
-
-2. Install dependencies:
+2. Install dependencies and create `.env`:
 ```bash
 npm install
-```
-
-3. Create a `.env` file based on `.env.example`:
-```bash
 cp .env.example .env
 ```
+3. Point to your chosen backend:
+- Node: `VITE_API_URL=http://localhost:5000/api`
+- Spring Boot: `VITE_API_URL=http://localhost:8080/api`
 
-4. Configure the API URL in `.env`:
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-5. Start the development server:
+4. Start the development server:
 ```bash
 npm run dev
 ```
-
-The app will be running at `http://localhost:3000`
+App at `http://localhost:3000`.
 
 ## 📡 API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/quote/random` | Get daily random quote (cached for 24h) |
+| GET | `/api/quote/random` | Get random quote |
+| GET | `/api/quote/daily` | Get daily random quote (cached for 24h) |
 | GET | `/api/quotes` | Get all quotes (supports ?category and ?search filters) |
 | GET | `/api/quotes/:id` | Get a specific quote by ID |
 | POST | `/api/quotes` | Create a new quote |
@@ -170,12 +157,12 @@ The app will be running at `http://localhost:3000`
 
 **Get Daily Quote:**
 ```bash
-curl http://localhost:5000/api/quote/random
+curl http://localhost:8080/api/quote/random
 ```
 
 **Add New Quote:**
 ```bash
-curl -X POST http://localhost:5000/api/quotes \
+curl -X POST http://localhost:8080/api/quotes \
   -H "Content-Type: application/json" \
   -d '{
     "author": "Winston Churchill",
@@ -186,7 +173,7 @@ curl -X POST http://localhost:5000/api/quotes \
 
 **Filter by Category:**
 ```bash
-curl http://localhost:5000/api/quotes?category=Motivation
+curl "http://localhost:8080/api/quotes?category=Motivation"
 ```
 
 ## 🎨 Design Features
@@ -200,48 +187,13 @@ curl http://localhost:5000/api/quotes?category=Motivation
 
 ## 🌐 Deployment
 
-### Frontend - Vercel
-
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Configure environment variables:
-   - `VITE_API_URL`: Your backend API URL
-4. Deploy!
-
-### Backend - Render
-
-1. Push your code to GitHub
-2. Create a new Web Service on Render
-3. Configure environment variables (DB_HOST, DB_USER, DB_PASSWORD, etc.)
-4. Deploy!
-
-### Database Options
-
-**PlanetScale (MySQL):**
-- Create a database on PlanetScale
-- Copy connection string to your backend `.env`
-
-**Supabase (PostgreSQL):**
-- Create a project on Supabase
-- Use the connection details in your backend `.env`
-
-## 🤝 Contributing
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+- Frontend: Vercel
+- Node backend: Render, Railway, etc.
+- Spring Boot backend: Render, Railway, Fly.io, or any JVM-friendly host
 
 ## 📝 License
 
 This project is licensed under the MIT License.
-
-## 🙏 Acknowledgments
-
-- Inspirational quotes from great thinkers throughout history
-- Built with modern web technologies
-- Designed for simplicity and elegance
 
 ---
 
